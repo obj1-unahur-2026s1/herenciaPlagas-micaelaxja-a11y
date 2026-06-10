@@ -5,6 +5,12 @@ class Elemento{
 
     method esBueno()
 
+    method efectoDelAtaqueDe(unaPlaga)
+
+    method recibirAtaque(unaPlaga){
+        self.efectoDelAtaqueDe(unaPlaga)
+    }
+
 }
 class Hogar inherits Elemento{
     var nivelDeMugre  //numero
@@ -20,10 +26,6 @@ class Hogar inherits Elemento{
     method disminuirMugre(nivel){
         nivelDeMugre = nivelDeMugre - nivel
         return nivelDeMugre
-    
-    }
-    method nuevoValor(valor) {
-        nivelDeMugre = valor
     }
     
     method confort()
@@ -39,6 +41,9 @@ class Hogar inherits Elemento{
     override method esBueno(){
         return self.nivelDeMugre() <= self.confort()/2
     }
+    override method efectoDelAtaqueDe(unaPlaga){
+        return  self.aumentarMugre(unaPlaga.nivelDeDaño())
+    }
 
 }
 
@@ -51,7 +56,10 @@ class Huerta inherits Elemento{
     }
     method sumarCapacidadDeProduccion(kilos){
         cantidadDeKilos = cantidadDeKilos + kilos
-        return cantidadDeKilos
+        
+    }
+    method restarCapacidadDeProduccion(kilos){
+        return  cantidadDeKilos - kilos
     }
 
     method calidadDeCosecha(){
@@ -60,6 +68,12 @@ class Huerta inherits Elemento{
 
     override method esBueno(){
         return self.capacidadDeProduccion() > calidadDeCosecha
+    }
+    override method efectoDelAtaqueDe(unaPlaga){
+        self.capacidadDeProduccion() - (unaPlaga.nivelDeDaño() * 1.1)
+        if(unaPlaga.transmitirEnfermedades()){
+            self.capacidadDeProduccion() - self.restarCapacidadDeProduccion(10)
+        }
     }
 }
 
@@ -70,12 +84,20 @@ class Mascota inherits Elemento{
         return nivelDeSalud
     }
     method aumentarNivelDeSalud(unidades){
-        nivelDeSalud = nivelDeSalud + unidades
-        return nivelDeSalud
+        return nivelDeSalud + unidades
+    }
+    method disminuirNivelDeSalud(unidades){
+        return nivelDeSalud - unidades
     }
     override method esBueno(){
         return nivelDeSalud > 250
     }
+    override method efectoDelAtaqueDe(unaPlaga){
+        if(unaPlaga.transmitirEnfermedades()){
+            self.disminuirNivelDeSalud(unaPlaga.nivelDeDaño())
+        }
+    }
+
 }
 
 object barrio{

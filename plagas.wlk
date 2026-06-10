@@ -12,6 +12,9 @@ class Plaga{
     method transmitirEnfermedades(){ //abstracto, cada plaga tiene su forma de hacerlo
         poblacion >= 10
     }
+    method efectoDeAtaque(){
+        poblacion * 1.1
+    }
 }
 
 class Cucarachas inherits Plaga{
@@ -27,6 +30,14 @@ class Cucarachas inherits Plaga{
         super()
         self.pesoPromedio() >= 10
     }
+    override method efectoDeAtaque(){
+        super()
+        self.pesoPromedio() + 2
+    }
+    method atacarA(unElemento){
+        self.efectoDeAtaque()
+        unElemento.recibirAtaque()
+    }
 
 
 }
@@ -35,18 +46,23 @@ class Mosquitos inherits Plaga{
     override method nivelDeDaño(){
         return poblacion
     }
+    override method transmitirEnfermedades(){
+        super()
+        poblacion % 3 == 0
+    }
 
 }
 class Pulgas inherits Plaga{
 
     override method nivelDeDaño(){
         poblacion = poblacion * 2
-        return poblacion    
+        
     }
     
 }
 class Garrapatas inherits Pulgas{
 
-
-
+    override method efectoDeAtaque(){
+        poblacion * 0.2
+    }
 }
