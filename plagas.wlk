@@ -7,62 +7,72 @@ class Plaga{
         return poblacion
     }
 
-    method nivelDeDaño() //abstracto, cada plaga tiene su forma de hacerlo
+    method nivelDeDanio() //abs
 
-    method transmitirEnfermedades(){ //abstracto, cada plaga tiene su forma de hacerlo
-        poblacion >= 10
+    method transmiteEnfermedades(){
+        return poblacion >= 10
     }
+
+    method atacar(unElemento){
+        self.efectoDeAtaque()
+        unElemento.recibirAtaque(self)
+
+    }
+
     method efectoDeAtaque(){
-        poblacion * 1.1
+        return self.poblacion() + poblacion * 0.1
     }
+
+    
 }
 
-class Cucarachas inherits Plaga{
+class Cucaracha inherits Plaga{
     var pesoPromedio = 8
 
     method pesoPromedio(){
         return pesoPromedio
     }
-    override method nivelDeDaño(){
-        poblacion / 2
+    override method nivelDeDanio(){
+        self.poblacion() / 2
     }
-    override method transmitirEnfermedades(){
-        super()
+    
+    override method transmiteEnfermedades(){
+        return super() and
         self.pesoPromedio() >= 10
     }
+
     override method efectoDeAtaque(){
-        super()
+        return super() 
         self.pesoPromedio() + 2
     }
-    method atacarA(unElemento){
-        self.efectoDeAtaque()
-        unElemento.recibirAtaque()
-    }
-
 
 }
-class Mosquitos inherits Plaga{
 
-    override method nivelDeDaño(){
-        return poblacion
-    }
-    override method transmitirEnfermedades(){
-        super()
-        poblacion % 3 == 0
-    }
+class Pulga inherits Plaga{
 
-}
-class Pulgas inherits Plaga{
-
-    override method nivelDeDaño(){
-        poblacion = poblacion * 2
+    override method nivelDeDanio(){
+        return self.poblacion() * 2
         
+    }
+}
+
+class Garrapata inherits Pulga{
+
+    override method efectoDeAtaque(){
+        return self.poblacion() + self.poblacion() *0.2
     }
     
 }
-class Garrapatas inherits Pulgas{
+class Mosquito inherits Plaga{
 
-    override method efectoDeAtaque(){
-        poblacion * 0.2
+    override method nivelDeDanio(){
+        return self.poblacion()
     }
+    override method transmiteEnfermedades(){
+        return super() and
+        self.poblacion() % 3 == 0
+    }
+
 }
+
+

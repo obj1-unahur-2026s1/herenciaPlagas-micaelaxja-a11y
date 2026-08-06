@@ -1,20 +1,22 @@
 import plagas.*
 
 class Elemento{
-    var property esBueno 
 
-    method esBueno()
-
-    method efectoDelAtaqueDe(unaPlaga)
-
-    method recibirAtaque(unaPlaga){
-        self.efectoDelAtaqueDe(unaPlaga)
-    }
+    method efectoDelAtaqueDe(unaPlaga) //abs
+    method esBueno() // abs
+    method recibirAtaque() //abs
 
 }
 class Hogar inherits Elemento{
     var nivelDeMugre  //numero
     var confort  //numero
+    
+    override method esBueno(){
+        return self.nivelDeMugre() <= self.confort() /2
+    }
+    method confort(){
+        return confort
+    }
 
     method nivelDeMugre(){
         return nivelDeMugre
@@ -27,20 +29,20 @@ class Hogar inherits Elemento{
         nivelDeMugre = nivelDeMugre - nivel
         return nivelDeMugre
     }
-    
-    method confort()
 
     method aumentarConfort(cantidad){
         confort = confort + cantidad
         return confort
     }
+
     method restarConfort(cantidad){
         confort = confort - cantidad
         return confort
     }
-    override method esBueno(){
-        return self.nivelDeMugre() <= self.confort()/2
+    method recibirAtaque(unaPlaga){
+        return self.efectoDelAtaqueDe(unaPlaga)
     }
+
     override method efectoDelAtaqueDe(unaPlaga){
         return  self.aumentarMugre(unaPlaga.nivelDeDaño())
     }
@@ -48,33 +50,35 @@ class Hogar inherits Elemento{
 }
 
 class Huerta inherits Elemento{
-    var cantidadDeKilos
+    var capacidadDeProduccion // kilos
     const calidadDeCosecha
 
     method capacidadDeProduccion(){
-        return cantidadDeKilos
+        return capacidadDeProduccion
     }
-    method sumarCapacidadDeProduccion(kilos){
-        cantidadDeKilos = cantidadDeKilos + kilos
-        
+    method disminuirCapacidadDeProduccion(cantidad){
+        capacidadDeProduccion = capacidadDeProduccion - cantidad
     }
-    method restarCapacidadDeProduccion(kilos){
-        return  cantidadDeKilos - kilos
+
+    override method esBueno(){
+        return self.capacidadDeProduccion() > self.calidadDeCosecha()
     }
 
     method calidadDeCosecha(){
         return calidadDeCosecha
     }
 
-    override method esBueno(){
-        return self.capacidadDeProduccion() > calidadDeCosecha
-    }
     override method efectoDelAtaqueDe(unaPlaga){
-        self.capacidadDeProduccion() - (unaPlaga.nivelDeDaño() * 1.1)
-        if(unaPlaga.transmitirEnfermedades()){
-            self.capacidadDeProduccion() - self.restarCapacidadDeProduccion(10)
+        self.disminuirCapacidadDeProduccion(unaPlaga.nivelDeDaño() * 1.1)
+        if(unaPlaga.transmiteEnfermedades()){
+            self.disminuirCapacidadDeProduccion(10)
         }
     }
+
+    method recibirAtaque(unaPlaga){
+        self.efectoDelAtaqueDe(unaPlaga)
+    }
+
 }
 
 class Mascota inherits Elemento{
@@ -83,24 +87,28 @@ class Mascota inherits Elemento{
     method nivelDeSalud(){
         return nivelDeSalud
     }
-    method aumentarNivelDeSalud(unidades){
-        return nivelDeSalud + unidades
-    }
-    method disminuirNivelDeSalud(unidades){
-        return nivelDeSalud - unidades
-    }
+
     override method esBueno(){
-        return nivelDeSalud > 250
+        return self.nivelDeSalud() > 250
     }
+
     override method efectoDelAtaqueDe(unaPlaga){
-        if(unaPlaga.transmitirEnfermedades()){
-            self.disminuirNivelDeSalud(unaPlaga.nivelDeDaño())
+        if(unaPlaga.transmiteEnfermedades()){
+            self.disminuirNivelDeSalud(unaPlaga.nivelDeDanio())
         }
+    }
+
+    method disminuirNivelDeSalud(unidades){
+        nivelDeSalud = nivelDeSalud - unidades
+    }
+
+    method recibirAtaque(unaPlaga){
+        self.efectoDelAtaqueDe(unaPlaga)
     }
 
 }
 
-object barrio{
+class Barrio{
     const elementos = []
 
     method esCopado(){
